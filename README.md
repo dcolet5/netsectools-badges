@@ -78,6 +78,7 @@ The checks behind these badges are also available from the command line. See the
 
 ## Related guides
 
+- [Show your domain's security grade in your README with live badges](https://dev.to/dco_indicose/show-your-domains-security-grade-in-your-readme-with-live-badges-54lb) (article on dev.to)
 - [HTTP security headers explained](https://netsectools.com/blog/http-security-headers-explained/)
 - [SPF, DKIM and DMARC explained](https://netsectools.com/blog/spf-dkim-dmarc-explained/)
 - [What is DNSSEC and how to enable it](https://netsectools.com/blog/what-is-dnssec-and-how-to-enable-it/)
