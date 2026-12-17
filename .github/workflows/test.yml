@@ -1,0 +1,38 @@
+name: Test action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pass, fail and warning paths against fixed badges
+        run: bash tests/run.sh
+
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check netsectools.com with the action itself
+        id: grade
+        uses: ./
+        with:
+          domain: netsectools.com
+          min-grade: B
+      - name: Outputs are set
+        env:
+          GRADE: ${{ steps.grade.outputs.grade }}
+          SCORE: ${{ steps.grade.outputs.score }}
+        run: |
+          echo "grade=$GRADE score=$SCORE"
+          [[ "$GRADE" =~ ^[A-F]$ ]] && [[ "$SCORE" =~ ^[0-9]+$ ]]
