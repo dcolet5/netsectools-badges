@@ -77,6 +77,38 @@ Example with a square style and a custom label:
 - Only public information about the domain is checked: its HTTP headers, certificate and DNS records.
 - Requests are validated so they cannot be pointed at private or internal addresses.
 
+## Fail CI when the grade drops (GitHub Action)
+
+The badge shows the grade; the action enforces it. Add this workflow as `.github/workflows/security-grade.yml` and the job fails when the domain's overall audit grade falls below the minimum you set:
+
+```yaml
+name: Domain security grade
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # every Monday
+  workflow_dispatch:
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dcolet5/netsectools-badges@v1
+        with:
+          domain: example.com
+          min-grade: B
+```
+
+| Input | Description | Default |
+|-------|-------------|---------|
+| `domain` | The domain to check | required |
+| `min-grade` | Lowest grade that passes: `A`, `B`, `C`, `D` or `F` | `B` |
+| `fail-on-partial` | Fail when part of the audit could not run because an outside service was down. By default this only warns. | `false` |
+
+The action writes the grade, the score and a link to the full report to the job summary, and sets the outputs `grade`, `score`, `partial` and `report-url` for later steps. It reads the same result as the `audit` badge, so a change on your domain can take up to an hour to show.
+
+Running it on a schedule turns it into a free weekly security check: GitHub emails you when a scheduled run fails.
+
 ## Check a domain without a badge
 
 The checks behind these badges are also available from the command line. See the [CLI and curl guide](https://netsectools.com/cli/) or run the [Full Domain Security Audit](https://netsectools.com/domain-audit/) for a combined report.

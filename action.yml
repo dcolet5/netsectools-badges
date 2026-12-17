@@ -1,0 +1,49 @@
+name: 'NetSecTools Domain Security Grade'
+description: 'Fail the workflow when a domain''s security grade (SSL/TLS, SPF/DMARC, DNSSEC, security headers) drops below a minimum.'
+author: 'NetSecTools'
+branding:
+  icon: 'shield'
+  color: 'green'
+
+inputs:
+  domain:
+    description: 'Domain to check, for example example.com'
+    required: true
+  min-grade:
+    description: 'Lowest grade that passes: A, B, C, D or F'
+    required: false
+    default: 'B'
+  fail-on-partial:
+    description: 'Fail when part of the audit could not run (an outside service was down). By default this only warns.'
+    required: false
+    default: 'false'
+  base-url:
+    description: 'NetSecTools base URL. Only change it for testing.'
+    required: false
+    default: 'https://netsectools.com'
+
+outputs:
+  grade:
+    description: 'Overall grade, A to F'
+    value: ${{ steps.check.outputs.grade }}
+  score:
+    description: 'Overall score, 0 to 100'
+    value: ${{ steps.check.outputs.score }}
+  partial:
+    description: 'true when part of the audit could not run'
+    value: ${{ steps.check.outputs.partial }}
+  report-url:
+    description: 'Link to the full report'
+    value: ${{ steps.check.outputs.report-url }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      env:
+        INPUT_DOMAIN: ${{ inputs.domain }}
+        INPUT_MIN_GRADE: ${{ inputs.min-grade }}
+        INPUT_FAIL_ON_PARTIAL: ${{ inputs.fail-on-partial }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+      run: bash "$GITHUB_ACTION_PATH/check-grade.sh"
